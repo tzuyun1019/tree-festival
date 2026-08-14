@@ -29,6 +29,7 @@
     list = list.filter(e => !String(e.id).startsWith('demo-'));   // 先移除舊的示範樹
     if (param !== 'clear') {
       const n = Math.min(200, Math.max(1, parseInt(param, 10) || 30));
+      const forestIds = FORESTS.map(f => f.id);
       const surnames = '陳林黃張李王吳劉蔡楊許鄭謝郭洪曾邱廖賴周葉蘇莊呂江何蕭羅高潘簡';
       const given = ['宇晴','沛恩','心妍','品睿','哲瑋','詩涵','承恩','宜臻','博文','芯語','承翰','雅筑','俊廷','子晴','柏宇','函霓','冠宇','芷妤','語彤','志豪','以樂','恩綺','唯真','家豪','采潔','育誠','思妤','建宏','曉彤','冠霖'];
       const treeCodes = Object.keys(TREES);
@@ -40,6 +41,8 @@
           id: `demo-${i}`,
           cls, name,
           treeCode: treeCodes[i % treeCodes.length],
+          // 指定了森林就全部種進這一座，否則平均分配到各座森林
+          forestId: FOREST_ID || forestIds[i % forestIds.length],
           placed: Array.from({ length: 2 + (i * 5) % 5 }, (_, j) => ({
             uid: `demo-${i}-${j}`,
             decor: decorKeys[(i * 3 + j * 7) % decorKeys.length],
@@ -55,8 +58,22 @@
     localStorage.setItem(SHARED_KEY, JSON.stringify(list));
   })();
 
+  /* 這面大螢幕代表哪一座森林：screen.html?forest=norway
+     未指定時顯示全部（方便測試與單一螢幕的場合） */
+  const FOREST_ID = new URLSearchParams(location.search).get('forest');
+  const FOREST = FORESTS.find(f => f.id === FOREST_ID) || null;
+
+  function applyForestIdentity() {
+    if (!FOREST) return;
+    document.getElementById('screenTitle').textContent = FOREST.name;
+    document.getElementById('screenPlace').textContent = FOREST.place;
+    document.title = `${FOREST.name} · 校慶生命樹`;
+  }
+
   function loadShared() {
-    try { shared = JSON.parse(localStorage.getItem(SHARED_KEY)) || []; } catch { shared = []; }
+    let all = [];
+    try { all = JSON.parse(localStorage.getItem(SHARED_KEY)) || []; } catch { all = []; }
+    shared = FOREST ? all.filter(e => e.forestId === FOREST.id) : all;
     shared.sort((a, b) => b.sharedAt - a.sharedAt);   // 新 → 舊
   }
 
@@ -176,7 +193,8 @@
     renderForest(newIds.size ? newIds : null);
 
     if (!shared.length) {
-      feature.innerHTML = '<div class="empty-screen">等待第一棵生命樹分享中<br>快用手機把你的樹種進森林吧</div>';
+      const nm = FOREST ? FOREST.name : '這座森林';
+      feature.innerHTML = `<div class="empty-screen">${nm}還在等第一棵生命樹<br>快用手機把你的樹種進來吧</div>`;
       return;
     }
     if (newEntry) {
@@ -193,7 +211,10 @@
   /* 即時更新：同機示範用 BroadcastChannel；跨頁籤亦支援 storage 事件 */
   if ('BroadcastChannel' in window) {
     new BroadcastChannel(CHANNEL_NAME).onmessage = (e) => {
-      if (e.data && e.data.type === 'share') refresh(e.data.entry);
+      if (!e.data || e.data.type !== 'share') return;
+      // 分享到別座森林的樹不影響這一面螢幕
+      if (FOREST && e.data.entry.forestId !== FOREST.id) return;
+      refresh(e.data.entry);
     };
   }
   window.addEventListener('storage', (e) => {
@@ -216,5 +237,6 @@
     leaves.appendChild(el);
   }
 
+  applyForestIdentity();
   refresh();
 })();

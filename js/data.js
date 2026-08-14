@@ -109,6 +109,19 @@ const DECOR_CODES = {
   'A16': { decor: 'rainbow',   label: '雨後彩虹',   station: '第 16 關 · 夢想彩繪' }
 };
 
+/* ---- 校慶大螢幕（森林）----
+   校慶當天每一面大螢幕就是一座森林，學生分享時自行挑選要投影到哪一座。
+   老師確定正式名稱後改這裡即可；id 會用在大螢幕網址 screen.html?forest=<id> */
+const FORESTS = [
+  { id: 'norway',  name: '挪威森林', place: '中庭主舞台',   hue: '#7fa863' },
+  { id: 'swiss',   name: '瑞士森林', place: '活動中心',     hue: '#7db3d8' },
+  { id: 'taiwan',  name: '臺灣森林', place: '圖書館前廣場', hue: '#e8985a' },
+  { id: 'sakura',  name: '櫻花森林', place: '操場看台',     hue: '#ef8fa3' }
+];
+
+/* 可分享的門檻：累計兌換的裝飾品數量（＝闖過的關卡數） */
+const MIN_DECOR_TO_SHARE = 8;
+
 const STORAGE_KEY = 'treeFestival.myTree';
 const SHARED_KEY = 'treeFestival.shared';
 const CHANNEL_NAME = 'tree-festival';

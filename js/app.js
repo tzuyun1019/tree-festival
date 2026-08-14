@@ -20,9 +20,16 @@
     treeCode: null,
     bag: {},          // decorKey -> 數量（尚未掛上的）
     placed: [],       // {uid, decor, x, y, scale, rot}
-    shared: false
+    redeemed: [],     // 已兌換過的闖關代碼（＝闖過的關卡）
+    shared: false,
+    forestId: null    // 上次選擇投影的森林
   };
+  state.redeemed = state.redeemed || [];
   let selectedUid = null;
+  let pickedForest = state.forestId || null;
+
+  /* 累計兌換的裝飾品數量 = 闖過的關卡數（不論是否掛上樹） */
+  const questCount = () => state.redeemed.length;
 
   function load() {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { return null; }
@@ -110,8 +117,31 @@
   }
 
   function renderShareState() {
+    // 按鈕保持可按：未達標時點下去會出現鼓勵訊息，學生才知道還差多少
     $('shareBtn').disabled = !state.treeCode;
     $('sharedRibbon').classList.toggle('show', !!state.shared);
+  }
+
+  /* 闖關進度：8 顆點 + 文字 */
+  function renderQuest(justGot) {
+    const n = questCount();
+    const need = MIN_DECOR_TO_SHARE;
+    const dots = $('questDots');
+    dots.innerHTML = '';
+    for (let i = 0; i < need; i++) {
+      const d = document.createElement('i');
+      if (i < n) d.classList.add('on');
+      if (justGot && i === n - 1) d.classList.add('just');
+      dots.appendChild(d);
+    }
+    const txt = $('questText');
+    if (n >= need) {
+      txt.className = 'txt done';
+      txt.innerHTML = `已闖過 <b>${n}</b> 關，可以分享到大螢幕了！`;
+    } else {
+      txt.className = 'txt';
+      txt.innerHTML = `闖關進度 <b>${n}/${need}</b>　再 ${need - n} 關就能分享`;
+    }
   }
 
   function renderAll(anim) {
@@ -119,6 +149,7 @@
     renderTree(anim);
     renderDecor();
     renderTray();
+    renderQuest(false);
     renderShareState();
   }
 
@@ -148,7 +179,15 @@
       state.bag[decor] = (state.bag[decor] || 0) + 1;
       save();
       renderTray();
-      toast(`完成「${station}」！獲得裝飾品：${label}`);
+      renderQuest(true);
+      const n = questCount();
+      if (n === MIN_DECOR_TO_SHARE) {
+        toast(`太棒了！你已闖過 ${n} 關，現在可以把樹分享到大螢幕了`);
+      } else if (n < MIN_DECOR_TO_SHARE) {
+        toast(`完成「${station}」！獲得 ${label}　還差 ${MIN_DECOR_TO_SHARE - n} 關可以分享`);
+      } else {
+        toast(`完成「${station}」！獲得裝飾品：${label}`);
+      }
       input.value = '';
       return;
     }
@@ -263,17 +302,88 @@
   });
 
   /* ---------- 分享 ---------- */
+  /* 未達標時的鼓勵訊息 */
+  function openNeedMore() {
+    const n = questCount();
+    const left = MIN_DECOR_TO_SHARE - n;
+    $('needMoreText').innerHTML = n === 0
+      ? `要把樹送上大螢幕，需要先收集 <b>${MIN_DECOR_TO_SHARE}</b> 個裝飾品——也就是闖過 ${MIN_DECOR_TO_SHARE} 關遊戲。`
+      : `你已經收集了 <b>${n}</b> 個裝飾品，再闖 <b>${left}</b> 關就可以了！`;
+    const dots = $('needMoreDots');
+    dots.innerHTML = '';
+    for (let i = 0; i < MIN_DECOR_TO_SHARE; i++) {
+      const d = document.createElement('i');
+      if (i < n) d.classList.add('on');
+      dots.appendChild(d);
+    }
+    const cheers = [
+      '每一關都會讓你的樹更漂亮，加油！',
+      '快去找下一個關卡吧，你已經很接近了！',
+      '收集越多裝飾品，你的樹就越獨一無二。',
+      '別擔心，裝飾品不用全部掛上去也算數喔！'
+    ];
+    $('needMoreCheer').textContent = left <= 2
+      ? '就快到了！再一下下你的樹就能和大家見面。'
+      : cheers[n % cheers.length];
+    $('needMoreModal').classList.add('show');
+  }
+  $('needMoreOk').addEventListener('click', () => $('needMoreModal').classList.remove('show'));
+
+  /* 森林選擇 */
+  function renderForestPicker() {
+    const list = $('forestList');
+    list.innerHTML = '';
+    for (const f of FORESTS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'forest-opt';
+      btn.setAttribute('aria-pressed', String(pickedForest === f.id));
+      btn.innerHTML =
+        `<span class="dot" style="background:${f.hue}">` +
+        `<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>` +
+        `<span class="nm">${f.name}</span><span class="pl">${f.place}</span>`;
+      btn.addEventListener('click', () => {
+        pickedForest = f.id;
+        renderForestPicker();
+        const ok = $('shareConfirm');
+        ok.disabled = false;
+        ok.textContent = `投影到${f.name}`;
+      });
+      list.appendChild(btn);
+    }
+    // 未選取時隱藏勾勾（用透明度，維持版面穩定）
+    list.querySelectorAll('.forest-opt').forEach(el => {
+      el.querySelector('.dot').style.opacity = el.getAttribute('aria-pressed') === 'true' ? '1' : '.28';
+    });
+  }
+
   $('shareBtn').addEventListener('click', () => {
+    if (questCount() < MIN_DECOR_TO_SHARE) { openNeedMore(); return; }
     const tree = TREES[state.treeCode];
     $('shareClass').textContent = state.profile.cls;
     $('shareName').textContent = state.profile.name;
     $('shareTree').textContent = tree.name;
+    const ok = $('shareConfirm');
+    if (pickedForest) {
+      const f = FORESTS.find(x => x.id === pickedForest);
+      ok.disabled = false;
+      ok.textContent = f ? `投影到${f.name}` : '確定分享';
+    } else {
+      ok.disabled = true;
+      ok.textContent = '選一座森林';
+    }
+    renderForestPicker();
     $('shareModal').classList.add('show');
   });
   $('shareCancel').addEventListener('click', () => $('shareModal').classList.remove('show'));
   $('shareConfirm').addEventListener('click', () => {
+    if (!pickedForest) { toast('請先選一座森林'); return; }
     $('shareModal').classList.remove('show');
     shareTree();
+    const f = FORESTS.find(x => x.id === pickedForest);
+    $('doneText').innerHTML = f
+      ? `你的樹已經種進<b>${f.name}</b>！<br>快到「${f.place}」的大螢幕找找看自己的樹。<br>之後繼續裝飾，再分享一次就會更新。`
+      : '快抬頭看看！你的生命樹正在和大家一起慶祝校慶。';
     $('doneModal').classList.add('show');
   });
   $('doneOk').addEventListener('click', () => $('doneModal').classList.remove('show'));
@@ -285,9 +395,11 @@
       cls: state.profile.cls,
       name: state.profile.name,
       treeCode: state.treeCode,
+      forestId: pickedForest,
       placed: state.placed,
       sharedAt: Date.now()
     };
+    state.forestId = pickedForest;
     let shared = [];
     try { shared = JSON.parse(localStorage.getItem(SHARED_KEY)) || []; } catch {}
     shared = shared.filter(s => s.id !== entry.id);   // 重複分享 → 更新
@@ -324,12 +436,16 @@
     const myId = state.profile.cls + '-' + state.profile.name;
     $('albumCount').textContent = list.length;
     $('album').classList.toggle('is-empty', !list.length);
-    $('albumGrid').innerHTML = list.map(e => `
+    $('albumGrid').innerHTML = list.map(e => {
+      const f = FORESTS.find(x => x.id === e.forestId);
+      return `
       <div class="album-card">
         <div class="mini">${albumTreeHTML(e)}</div>
         <div class="nm"><span>${escHtml(e.cls)}</span>${escHtml(e.name)}</div>
+        ${f ? `<span class="forest-tag">${escHtml(f.name)}</span>` : ''}
         ${e.id === myId ? '<span class="mine-tag">我的樹</span>' : ''}
-      </div>`).join('');
+      </div>`;
+    }).join('');
   }
 
   $('albumBtn').addEventListener('click', () => {

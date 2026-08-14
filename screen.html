@@ -41,6 +41,13 @@
     font-size: 1.35em;
     margin: 0 4px;
   }
+  .screen-head .count-chip .place:not(:empty) {
+    border: 1px solid rgba(125, 114, 99, .28);
+    border-radius: 999px;
+    padding: 2px 12px;
+    margin-right: 12px;
+    font-size: .92em;
+  }
 
   /* ---------- 主舞台：輪播 ---------- */
   .feature {
@@ -190,8 +197,8 @@
 
 <div class="screen">
   <header class="screen-head">
-    <h1>校慶生命樹森林</h1>
-    <p class="count-chip">已種下<b id="wallCount">0</b>棵生命樹</p>
+    <h1 id="screenTitle">校慶生命樹森林</h1>
+    <p class="count-chip"><span class="place" id="screenPlace"></span>已種下<b id="wallCount">0</b>棵生命樹</p>
   </header>
 
   <section class="feature" id="feature">

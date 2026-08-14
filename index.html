@@ -100,6 +100,10 @@
         </h4>
         <span class="count" id="trayCount"></span>
       </div>
+      <div class="quest-progress" id="questProgress">
+        <div class="dots" id="questDots"></div>
+        <span class="txt" id="questText"></span>
+      </div>
       <div class="tray-list" id="trayList">
         <p class="hint">還沒有裝飾品——去參加闖關遊戲，把拿到的代碼輸入上方吧！</p>
       </div>
@@ -163,9 +167,38 @@
       <div class="line"><span class="k">姓名</span><span id="shareName"></span></div>
       <div class="line"><span class="k">我的樹</span><span id="shareTree"></span></div>
     </div>
+
+    <div class="forest-pick">
+      <p class="pick-label">你想把樹種進哪一座森林？</p>
+      <div class="forest-list" id="forestList"></div>
+    </div>
+
     <div class="actions">
       <button class="btn btn-ghost" id="shareCancel" type="button">再裝飾一下</button>
-      <button class="btn btn-share" id="shareConfirm" type="button" style="flex:1.2">確定分享</button>
+      <button class="btn btn-share" id="shareConfirm" type="button" style="flex:1.2" disabled>選一座森林</button>
+    </div>
+  </div>
+</div>
+
+<!-- 裝飾品不足彈窗 -->
+<div class="modal-mask" id="needMoreModal">
+  <div class="modal">
+    <div class="cheer-icon">
+      <svg viewBox="0 0 64 64" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M32 54V30" stroke="#c98a4b"/>
+        <path d="M32 30c0-9 6-16 16-16 0 10-6 16-16 16z" stroke="#5c8a4a"/>
+        <path d="M32 38c0-7-5-12-13-12 0 8 5 12 13 12z" stroke="#7fa863"/>
+        <path d="M22 54h20" stroke="#c98a4b"/>
+      </svg>
+    </div>
+    <h3>再闖幾關，你的樹就準備好了</h3>
+    <p class="sub" id="needMoreText"></p>
+    <div class="quest-progress big">
+      <div class="dots" id="needMoreDots"></div>
+    </div>
+    <p class="cheer-line" id="needMoreCheer"></p>
+    <div class="actions">
+      <button class="btn btn-primary" id="needMoreOk" type="button" style="width:100%">繼續闖關去</button>
     </div>
   </div>
 </div>
@@ -175,7 +208,7 @@
   <div class="modal share-done">
     <svg class="check" viewBox="0 0 72 72"><circle cx="36" cy="36" r="33"/><path d="M22 37l10 10 18-20"/></svg>
     <h3>已投影到大螢幕</h3>
-    <p class="sub">快抬頭看看！你的生命樹正在和大家一起慶祝校慶。<br>你還是可以繼續裝飾，再分享一次就會更新喔。</p>
+    <p class="sub" id="doneText"></p>
     <div class="actions">
       <button class="btn btn-primary" id="doneOk" type="button" style="width:100%">好耶</button>
     </div>
