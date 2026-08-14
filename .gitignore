@@ -1,0 +1,9 @@
+# Windows
+Thumbs.db
+desktop.ini
+*.tmp
+*.tmp.png
+
+# 本機預覽時的暫存
+.vscode/
+.DS_Store

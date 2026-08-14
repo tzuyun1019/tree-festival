@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>校慶生命樹</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="washes"><span class="w1"></span><span class="w2"></span><span class="w3"></span><span class="w4"></span></div>
+
+<div class="app">
+
+  <!-- 頁首 -->
+  <header class="header">
+    <div class="title">
+      <h1>校慶生命樹</h1>
+      <p>種下屬於你的那棵樹</p>
+    </div>
+    <button class="student-chip" id="studentChip" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+      <span class="cls" id="chipClass">三年二班</span><span id="chipName">王小明</span>
+    </button>
+  </header>
+
+  <!-- 樹木舞台 -->
+  <div class="stage-wrap">
+    <div class="stage" id="stage">
+      <span class="shared-ribbon" id="sharedRibbon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        已投影至大螢幕
+      </span>
+      <div class="ground"></div>
+
+      <!-- 空狀態 -->
+      <div class="empty" id="emptyState">
+        <div class="seed">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21V11"/>
+            <path d="M12 11c0-4 2.5-7 7-7 0 4.5-2.5 7-7 7z"/>
+            <path d="M12 14c0-3-2-5.5-5.5-5.5 0 3.5 2 5.5 5.5 5.5z"/>
+            <path d="M7 21h10"/>
+          </svg>
+        </div>
+        <h2>你的樹苗還在睡覺</h2>
+        <p>完成性向測驗後，把拿到的「樹苗代碼」輸入下方，你的專屬生命樹就會發芽長大。</p>
+      </div>
+
+      <!-- 樹圖與裝飾（動態插入） -->
+      <img class="tree" id="treeImg" alt="" hidden>
+      <div id="decorLayer" style="position:absolute;inset:0;"></div>
+
+      <!-- 裝飾選取工具列 -->
+      <div class="decor-toolbar" id="decorToolbar">
+        <button type="button" data-act="bigger" aria-label="放大">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M11 8v6M8 11h6"/></svg>
+        </button>
+        <button type="button" data-act="smaller" aria-label="縮小">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M8 11h6"/></svg>
+        </button>
+        <button type="button" data-act="rotate" aria-label="旋轉">
+          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.6-6.4"/><path d="M21 3v5h-5"/></svg>
+        </button>
+        <button type="button" data-act="delete" class="danger" aria-label="移除">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M6 7l1 13a1 1 0 001 1h8a1 1 0 001-1l1-13"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 樹種資訊卡 -->
+    <div class="tree-card" id="treeCard">
+      <div class="row1">
+        <h3 id="cardName"></h3>
+        <span class="tag" id="cardType"></span>
+      </div>
+      <p class="motto" id="cardMotto"></p>
+    </div>
+  </div>
+
+  <!-- 底部操作區 -->
+  <div class="dock">
+    <div class="code-row">
+      <label class="code-input">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M7 11v4M11 11v4M15 11v4"/><path d="M8 4h8"/></svg>
+        <input id="codeInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters"
+               placeholder="輸入樹苗或闖關代碼" maxlength="16">
+      </label>
+      <button class="btn btn-primary" id="redeemBtn" type="button">兌換</button>
+    </div>
+
+    <!-- 裝飾品背包 -->
+    <div class="tray" id="tray">
+      <div class="tray-head">
+        <h4>
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14l-1.2 11a2 2 0 01-2 1.8H8.2a2 2 0 01-2-1.8z"/><path d="M8.5 9V7a3.5 3.5 0 017 0v2"/></svg>
+          我的裝飾品
+        </h4>
+        <span class="count" id="trayCount"></span>
+      </div>
+      <div class="tray-list" id="trayList">
+        <p class="hint">還沒有裝飾品——去參加闖關遊戲，把拿到的代碼輸入上方吧！</p>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn btn-share" id="shareBtn" type="button" disabled>
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 21h8M12 16v5"/></svg>
+        分享到大螢幕
+      </button>
+      <button class="btn btn-album" id="albumBtn" type="button">
+        <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13a1 1 0 011 1v16a1 1 0 01-1 1H6a2 2 0 01-2-2z"/><path d="M4 17a2 2 0 012-2h14"/><path d="M9 7h7M9 10.5h5"/></svg>
+        樹木冊
+      </button>
+    </div>
+
+    <p class="demo-codes">示範代碼｜樹苗：<b>WILD</b>・<b>EVERGREEN</b>・<b>WILLOW</b>・<b>MUSHROOM</b>・<b>THUNDER</b><br>闖關：<b>A01</b> ～ <b>A16</b></p>
+  </div>
+</div>
+
+<!-- 樹木冊 -->
+<div class="album" id="album" hidden>
+  <header class="album-head">
+    <button class="album-back" id="albumBack" type="button" aria-label="返回">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="album-title">
+      <h2>樹木冊</h2>
+      <p><span id="albumCount">0</span> 棵樹已投影到大螢幕</p>
+    </div>
+  </header>
+  <div class="album-grid" id="albumGrid"></div>
+  <p class="album-empty" id="albumEmpty">還沒有人分享——快當第一個把生命樹送上大螢幕的人！</p>
+</div>
+
+<!-- 吐司 -->
+<div class="toast" id="toast"></div>
+
+<!-- 樹苗兌換成功彈窗 -->
+<div class="modal-mask" id="treeModal">
+  <div class="modal">
+    <h3>你的生命樹發芽了</h3>
+    <p class="sub">性向測驗告訴我們，你是——</p>
+    <div class="tree-preview"><img id="modalTreeImg" alt=""></div>
+    <div class="type-name" id="modalTypeName"></div>
+    <div class="type-sub" id="modalTypeSub"></div>
+    <p class="desc" id="modalDesc"></p>
+    <div class="actions">
+      <button class="btn btn-primary" id="treeModalOk" type="button" style="width:100%">開始裝飾我的樹</button>
+    </div>
+  </div>
+</div>
+
+<!-- 分享確認彈窗 -->
+<div class="modal-mask" id="shareModal">
+  <div class="modal">
+    <h3>分享到校慶大螢幕</h3>
+    <p class="sub">你的樹會和班級姓名一起出現在大螢幕上，和全校一起歡慶校慶！</p>
+    <div class="share-info">
+      <div class="line"><span class="k">班級</span><span id="shareClass"></span></div>
+      <div class="line"><span class="k">姓名</span><span id="shareName"></span></div>
+      <div class="line"><span class="k">我的樹</span><span id="shareTree"></span></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" id="shareCancel" type="button">再裝飾一下</button>
+      <button class="btn btn-share" id="shareConfirm" type="button" style="flex:1.2">確定分享</button>
+    </div>
+  </div>
+</div>
+
+<!-- 分享成功彈窗 -->
+<div class="modal-mask" id="doneModal">
+  <div class="modal share-done">
+    <svg class="check" viewBox="0 0 72 72"><circle cx="36" cy="36" r="33"/><path d="M22 37l10 10 18-20"/></svg>
+    <h3>已投影到大螢幕</h3>
+    <p class="sub">快抬頭看看！你的生命樹正在和大家一起慶祝校慶。<br>你還是可以繼續裝飾，再分享一次就會更新喔。</p>
+    <div class="actions">
+      <button class="btn btn-primary" id="doneOk" type="button" style="width:100%">好耶</button>
+    </div>
+  </div>
+</div>
+
+<!-- 修改姓名彈窗（示範用；正式版由校園 APP 帶入） -->
+<div class="modal-mask" id="profileModal">
+  <div class="modal">
+    <h3>我的資料</h3>
+    <p class="sub">正式版將由校園 APP 登入資訊自動帶入</p>
+    <div class="share-info">
+      <input id="profileClass" placeholder="班級（例：三年二班）" maxlength="10">
+      <input id="profileName" placeholder="姓名" maxlength="10">
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" id="profileCancel" type="button">取消</button>
+      <button class="btn btn-primary" id="profileSave" type="button">儲存</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

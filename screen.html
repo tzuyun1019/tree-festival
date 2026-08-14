@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>校慶生命樹 · 大螢幕</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  body { overflow: hidden; }
+  .screen {
+    position: relative;
+    z-index: 1;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---------- 頁首 ---------- */
+  .screen-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 18px;
+    text-align: center;
+    padding: 26px 40px 0;
+  }
+  .screen-head h1 {
+    font-size: clamp(28px, 3.6vw, 50px);
+    letter-spacing: .18em;
+    color: var(--ink);
+  }
+  .screen-head .count-chip {
+    font-size: clamp(13px, 1.5vw, 20px);
+    color: var(--ink-soft);
+    letter-spacing: .16em;
+  }
+  .screen-head .count-chip b {
+    color: var(--leaf-deep);
+    font-size: 1.35em;
+    margin: 0 4px;
+  }
+
+  /* ---------- 主舞台：輪播 ---------- */
+  .feature {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 6vw;
+    min-height: 0;
+    padding-top: 6px;
+    position: relative;
+    z-index: 6;
+  }
+  .feature .card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .feature .frame {
+    position: relative;
+    height: min(40vh, 34vw);
+    aspect-ratio: 4 / 4.6;
+  }
+  .feature .frame img.tree {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: contain;
+  }
+  .feature .frame .decor-item { pointer-events: none; }
+  .feature.swap .card { animation: featureIn .8s cubic-bezier(.2,.9,.3,1.1) both; }
+  .feature.swap .card:nth-child(2) { animation-delay: .15s; }
+  @keyframes featureIn {
+    from { transform: scale(.75) translateY(5%); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  .feature .who { text-align: center; }
+  .feature .who .nm {
+    font-size: clamp(18px, 2.2vw, 32px);
+    letter-spacing: .16em;
+    color: var(--ink);
+  }
+  .feature .who .nm b { color: var(--leaf-deep); font-weight: 700; }
+  .feature .who .tr {
+    margin-top: 2px;
+    font-size: clamp(13px, 1.4vw, 18px);
+    color: var(--ink-soft);
+    letter-spacing: .14em;
+  }
+  .feature .who .tr .tag {
+    display: inline-block;
+    font-size: .82em;
+    color: #fff;
+    background: var(--leaf);
+    border-radius: 999px;
+    padding: 2px 14px;
+    margin-left: 10px;
+    vertical-align: 2px;
+  }
+  .feature .empty-screen {
+    margin: auto;
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: clamp(16px, 2vw, 24px);
+    letter-spacing: .18em;
+    line-height: 2.1;
+  }
+
+  /* ---------- 森林 ---------- */
+  .forest {
+    position: relative;
+    height: 44vh;
+    flex: none;
+    z-index: 2;
+  }
+  /* 草丘 */
+  .forest .hills { position: absolute; inset: 0; overflow: hidden; }
+  .forest .hills span {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(10px);
+  }
+  .forest .hills .h1 { width: 80vw; height: 46vh; left: -18vw; bottom: -32vh; background: #d5e5c2; opacity: .85; }
+  .forest .hills .h2 { width: 90vw; height: 50vh; right: -24vw; bottom: -36vh; background: #c8ddb6; opacity: .8; }
+  .forest .hills .h3 { width: 120vw; height: 44vh; left: -10vw; bottom: -30vh; background: #bcd4a4; opacity: .9; }
+
+  .forest .f-tree {
+    position: absolute;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .forest .f-tree .mini {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 4.6;
+  }
+  .forest .f-tree .mini img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: contain;
+  }
+  .forest .f-tree .decor-item { pointer-events: none; }
+  /* 三排景深 */
+  /* --fs 由 JS 依樹的數量調整：樹越多、單棵越小；bottom 由 JS 加入高低錯落 */
+  .forest .f-tree.row0 { width: calc(12vh * var(--fs, 1)); bottom: 52%; z-index: 1; opacity: .62; filter: saturate(.7) blur(.8px); }
+  .forest .f-tree.row1 { width: calc(18vh * var(--fs, 1)); bottom: 28%; z-index: 2; opacity: .85; filter: saturate(.9) blur(.2px); }
+  .forest .f-tree.row2 { width: calc(26vh * var(--fs, 1)); bottom: 1%;  z-index: 3; }
+  .forest .f-tree.grow { animation: plantIn .9s cubic-bezier(.2,.9,.3,1.25) both; }
+  @keyframes plantIn {
+    from { transform: translateX(-50%) scale(.2); opacity: 0; }
+    to { transform: translateX(-50%) scale(1); opacity: 1; }
+  }
+
+  /* 飄落的葉子 */
+  .leaves { position: fixed; inset: 0; pointer-events: none; z-index: 8; }
+  .leaf {
+    position: absolute;
+    top: -40px;
+    border-radius: 50% 4px 50% 50%;
+    opacity: .7;
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    from { transform: translateY(-5vh) rotate(0deg) translateX(0); }
+    50%  { transform: translateY(50vh) rotate(160deg) translateX(6vw); }
+    to   { transform: translateY(108vh) rotate(340deg) translateX(-3vw); }
+  }
+
+  .screen-foot {
+    position: relative;
+    z-index: 6;
+    text-align: center;
+    font-size: clamp(11px, 1.1vw, 14px);
+    color: rgba(90, 76, 56, .55);
+    letter-spacing: .24em;
+    padding: 8px 0 12px;
+    background: linear-gradient(transparent, rgba(188, 212, 164, .35));
+  }
+</style>
+</head>
+<body>
+
+<div class="washes"><span class="w1"></span><span class="w2"></span><span class="w3"></span><span class="w4"></span></div>
+<div class="leaves" id="leaves"></div>
+
+<div class="screen">
+  <header class="screen-head">
+    <h1>校慶生命樹森林</h1>
+    <p class="count-chip">已種下<b id="wallCount">0</b>棵生命樹</p>
+  </header>
+
+  <section class="feature" id="feature">
+    <div class="empty-screen">等待第一棵生命樹分享中<br>快用手機把你的樹種進森林吧</div>
+  </section>
+
+  <section class="forest">
+    <div class="hills"><span class="h1"></span><span class="h2"></span><span class="h3"></span></div>
+    <div id="forestTrees" style="position:absolute;inset:0;"></div>
+  </section>
+
+  <footer class="screen-foot">校慶快樂 · 每一棵樹都獨一無二</footer>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/screen.js"></script>
+</body>
+</html>
